@@ -1,0 +1,17 @@
+{
+  "name": "kasir-warung-sembako",
+  "version": "1.0.0",
+  "private": true,
+  "license": "BSD-2-Clause",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/polaKodeBarang.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.1"
+  },
+  "optionalDependencies": {
+    "mysql2": "^3.11.4"
+  }
+}
