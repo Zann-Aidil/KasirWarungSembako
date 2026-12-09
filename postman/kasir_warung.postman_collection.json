@@ -1,0 +1,81 @@
+{
+  "info": {
+    "name": "Kasir Warung Sembako API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Koleksi endpoint REST API untuk pengelolaan barang warung, pencatatan nota kasir, dan ringkasan kas shift."
+  },
+  "item": [
+    {
+      "name": "Cek Status Server",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "health"]
+        }
+      }
+    },
+    {
+      "name": "Ambil Daftar Barang",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/barang?kategori=SEMUA",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "barang"],
+          "query": [{ "key": "kategori", "value": "SEMUA" }]
+        }
+      }
+    },
+    {
+      "name": "Tambah Barang Baru",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kodeRak\": \"SMB-TLR-KG\",\n  \"namaBarang\": \"Telur Ayam Ras Segar\",\n  \"hargaSatuan\": 28000,\n  \"stok\": 25\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/barang",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "barang"]
+        }
+      }
+    },
+    {
+      "name": "Catat Transaksi Kasir",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"metode\": \"TUNAI\",\n  \"uangDiterima\": 100000,\n  \"items\": [\n    { \"id\": 1, \"jumlah\": 5 }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/transaksi",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "transaksi"]
+        }
+      }
+    },
+    {
+      "name": "Ringkasan Kas Shift",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/shift/ringkasan",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "shift", "ringkasan"]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    }
+  ]
+}
