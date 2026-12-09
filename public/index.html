@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kasir Warung Sembako | Penjualan Harian dan Stok Rak</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <a href="#konten-utama" class="skip-link">Lewati ke konten utama</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <div>
+          <h1>Kasir Warung Sembako</h1>
+          <p class="header-sub">
+            Pencatatan belanja eceran, grosir dus dan renteng, serta rekap kas shift harian.
+          </p>
+        </div>
+        <nav aria-label="Menu utama warung" class="main-nav">
+          <button type="button" id="tab-kasir" class="nav-btn is-active" aria-current="page">
+            Meja Kasir
+          </button>
+          <button type="button" id="tab-stok" class="nav-btn">
+            Kelola Barang
+          </button>
+          <a href="#bagian-shift" class="nav-link">
+            Ringkasan Shift
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="konten-utama" tabindex="-1" class="container main-content">
+      <section id="panel-kasir" aria-labelledby="judul-kasir" class="pos-layout">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 id="judul-kasir">Daftar Barang Warung</h2>
+              <p class="muted">
+                Potongan grosir aktif otomatis saat jumlah beli memenuhi aturan satuan rak.
+              </p>
+            </div>
+            <button type="button" id="btn-muat-ulang" class="btn-secondary">
+              Muat Ulang
+            </button>
+          </div>
+
+          <div class="filter-row">
+            <div class="field-group">
+              <label for="cari-barang">Cari nama atau kode rak</label>
+              <input
+                id="cari-barang"
+                type="search"
+                placeholder="Contoh: SMB-BRS-KG atau Beras"
+              />
+            </div>
+            <div class="field-group">
+              <label for="filter-kategori">Filter kategori rak</label>
+              <select id="filter-kategori">
+                <option value="SEMUA">Semua Kategori</option>
+                <option value="SMB">Sembako Pokok (SMB)</option>
+                <option value="KRP">Keripik & Makanan Ringan (KRP)</option>
+                <option value="MNM">Minuman Kemasan (MNM)</option>
+                <option value="BMB">Bumbu & Dapur (BMB)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="status-katalog" aria-live="polite"></div>
+          <ul id="daftar-barang" class="product-grid"></ul>
+        </div>
+
+        <aside aria-labelledby="judul-nota" class="card">
+          <div class="card-head">
+            <div>
+              <h2 id="judul-nota">Nota Belanja Aktif</h2>
+              <p class="muted">Periksa barang dan nominal uang sebelum menyimpan nota.</p>
+            </div>
+            <button type="button" id="btn-kosongkan" class="btn-secondary">
+              Kosongkan
+            </button>
+          </div>
+
+          <div id="wadah-keranjang"></div>
+
+          <div class="summary-box">
+            <div class="summary-line">
+              <span>Subtotal kotor</span>
+              <span id="nilai-kotor" class="mono">Rp0</span>
+            </div>
+            <div class="summary-line discount-line">
+              <span>Potongan grosir</span>
+              <span id="nilai-diskon" class="mono">-Rp0</span>
+            </div>
+            <div class="summary-line summary-total">
+              <span>Total Tagihan</span>
+              <span id="nilai-total" class="mono">Rp0</span>
+            </div>
+          </div>
+
+          <form id="form-bayar" class="pay-form">
+            <fieldset class="radio-fieldset">
+              <legend>Metode Pembayaran</legend>
+              <div class="radio-grid">
+                <label class="radio-card">
+                  <input type="radio" name="metode" value="TUNAI" checked />
+                  <span>Tunai</span>
+                </label>
+                <label class="radio-card">
+                  <input type="radio" name="metode" value="QRIS" />
+                  <span>QRIS</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div id="grup-uang-tunai" class="field-group">
+              <label for="input-uang-tunai">Uang Diterima (Rp)</label>
+              <input
+                id="input-uang-tunai"
+                type="number"
+                min="0"
+                step="500"
+                placeholder="Masukkan nominal pembayaran tunai"
+              />
+              <div class="quick-cash">
+                <button type="button" id="btn-uang-pas" class="btn-secondary btn-small">
+                  Uang Pas
+                </button>
+                <button type="button" data-nominal="50000" class="btn-secondary btn-small btn-nominal">
+                  Rp50.000
+                </button>
+                <button type="button" data-nominal="100000" class="btn-secondary btn-small btn-nominal">
+                  Rp100.000
+                </button>
+              </div>
+            </div>
+
+            <div id="pesan-bayar" role="alert" aria-live="polite"></div>
+
+            <button type="submit" id="btn-simpan-nota" class="btn-accent">
+              Simpan Nota & Cetak Struk
+            </button>
+          </form>
+        </aside>
+      </section>
+
+      <section id="panel-stok" aria-labelledby="judul-stok" class="crud-layout" hidden>
+        <div class="card">
+          <h2 id="judul-stok">Tambah Barang Warung Baru</h2>
+          <p class="muted">
+            Kode rak memakai pola <span class="mono">KATEGORI-ITEM-SATUAN</span>, misalnya
+            <span class="mono">SMB-BRS-KG</span> atau <span class="mono">MNM-AIR-DUS</span>.
+          </p>
+
+          <form id="form-tambah-barang" class="crud-form">
+            <div class="field-group">
+              <label for="kode-rak-baru">Kode Rak & Satuan</label>
+              <input
+                id="kode-rak-baru"
+                type="text"
+                value="SMB-TLR-KG"
+                placeholder="SMB-TLR-KG"
+                required
+              />
+              <p id="pratinjau-kode-rak" class="helper-text"></p>
+            </div>
+
+            <div class="field-group">
+              <label for="nama-barang-baru">Nama Barang</label>
+              <input
+                id="nama-barang-baru"
+                type="text"
+                placeholder="Contoh: Telur Ayam Ras Segar"
+                required
+              />
+            </div>
+
+            <div class="two-cols">
+              <div class="field-group">
+                <label for="harga-barang-baru">Harga Satuan (Rp)</label>
+                <input
+                  id="harga-barang-baru"
+                  type="number"
+                  min="500"
+                  step="500"
+                  value="28000"
+                  required
+                />
+              </div>
+              <div class="field-group">
+                <label for="stok-barang-baru">Stok Awal</label>
+                <input
+                  id="stok-barang-baru"
+                  type="number"
+                  min="0"
+                  step="1"
+                  value="20"
+                  required
+                />
+              </div>
+            </div>
+
+            <div id="pesan-crud" role="alert" aria-live="polite"></div>
+
+            <button type="submit" class="btn-primary">
+              Simpan Barang ke Daftar
+            </button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Daftar Stok Rak Tersimpan</h3>
+          <p class="muted">Gunakan tombol Ubah Harga/Stok atau Hapus pada baris yang dipilih.</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Kode Rak</th>
+                  <th>Nama & Kategori</th>
+                  <th>Harga</th>
+                  <th>Stok</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tabel-stok-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="bagian-shift" aria-labelledby="judul-shift" class="card">
+        <div class="card-head">
+          <div>
+            <h2 id="judul-shift">Ringkasan Kas Shift</h2>
+            <p class="muted">Rekap uang masuk dan nota yang tercatat pada server aktif.</p>
+          </div>
+          <p id="omzet-shift" class="mono shift-total">Omzet: Rp0</p>
+        </div>
+        <div id="detail-shift" class="shift-grid"></div>
+        <ul id="riwayat-nota-list" class="history-list"></ul>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>Kasir Warung Sembako: pencatatan eceran, renteng, dan dus harian.</p>
+        <p>Pola kode rak: SMB, KRP, MNM, BMB dengan satuan KG, LTR, PCS, RNT, DUS.</p>
+      </div>
+    </footer>
+
+    <div id="modal-struk" class="modal-backdrop" hidden>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="judul-modal-struk"
+        class="modal-card"
+      >
+        <div id="isi-struk"></div>
+        <div class="modal-actions">
+          <button type="button" id="btn-cetak-struk" class="btn-primary">Cetak Nota</button>
+          <button type="button" id="btn-tutup-struk" class="btn-secondary">Tutup (Esc)</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
